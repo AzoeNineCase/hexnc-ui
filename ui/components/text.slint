@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: MIT
+import { HexTokens } from "../tokens.slint";
+
+/// Small, high-contrast metadata label. `live` adds a soft accent dot.
+export component HexEyebrow inherits HorizontalLayout {
+    in property <string> text;
+    in property <bool> live: false;
+
+    spacing: 7px;
+    alignment: start;
+    Rectangle {
+        visible: root.live;
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: HexTokens.accent;
+        y: (parent.height - self.height) / 2;
+    }
+    Text {
+        text: root.text;
+        color: HexTokens.text-muted;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        vertical-alignment: center;
+    }
+}
+
+/// A compact capsule for transport state, counts or other short metadata.
+export component HexBadge inherits Rectangle {
+    in property <string> text;
+    in property <bool> accent: false;
+
+    height: 26px;
+    width: badge-text.preferred-width + 20px;
+    border-radius: HexTokens.radius-pill;
+    background: root.accent ? HexTokens.accent-soft : HexTokens.panel-soft;
+    border-width: 1px;
+    border-color: root.accent ? HexTokens.accent : HexTokens.border;
+    Text {
+        x: 10px;
+        text: root.text;
+        color: root.accent ? HexTokens.accent : HexTokens.text-muted;
+        font-size: 11px;
+        font-weight: 600;
+        vertical-alignment: center;
+        height: parent.height;
+    }
+    property <length> badge-text-width: badge-text.preferred-width;
+    badge-text := Text { visible: false; text: root.text; }
+}
+
+/// Semantic heading with an optional trailing detail and a short accent rule.
+export component HexSectionTitle inherits VerticalLayout {
+    in property <string> title;
+    in property <string> detail;
+    in property <bool> accent-rule: true;
+
+    spacing: 7px;
+    HorizontalLayout {
+        spacing: 10px;
+        Text {
+            text: root.title;
+            color: HexTokens.text;
+            font-size: 18px;
+            font-weight: 700;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        Text {
+            text: root.detail;
+            color: HexTokens.text-faint;
+            font-size: 11px;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+    Rectangle {
+        visible: root.accent-rule;
+        height: 2px;
+        width: 34px;
+        border-radius: 1px;
+        background: HexTokens.accent;
+        opacity: 0.85;
+    }
+}

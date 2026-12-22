@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: MIT
+import { HexTokens } from "../tokens.slint";
+
+/// A rounded, themed panel. Put arbitrary content inside it; an optional TouchArea is
+/// declared before the children so nested controls still receive their own clicks.
+export component HexSurface inherits Rectangle {
+    in property <bool> interactive: false;
+    in property <bool> highlighted: false;
+    in property <bool> raised: false;
+    in property <length> radius: HexTokens.radius-lg;
+    in property <length> fill-padding: 0px;
+    callback clicked();
+
+    background: root.raised ? HexTokens.panel-raised : HexTokens.panel;
+    border-radius: root.radius;
+    border-width: 1px;
+    border-color: root.highlighted ? HexTokens.accent : HexTokens.border;
+
+    if root.interactive : TouchArea {
+        clicked => { root.clicked(); }
+    }
+    @children
+}

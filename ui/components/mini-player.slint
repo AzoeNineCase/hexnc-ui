@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: MIT
+import { HexTokens } from "../tokens.slint";
+import { HexIconButton, HexProgress } from "controls.slint";
+
+/// Persistent bottom transport bar. On narrow hosts it collapses to artwork,
+/// title and a single play/pause action; wide layouts add previous/next and time.
+export component HexMiniPlayer inherits Rectangle {
+    in property <string> title: "Nothing queued";
+    in property <string> subtitle: "";
+    in property <bool> playing: false;
+    in property <float> progress: 0.0;
+    in property <string> elapsed: "0:00";
+    in property <string> duration: "0:00";
+    in property <bool> active: false;
+
+    callback toggle-play();
+    callback previous();
+    callback next();
+    callback open-player();
+
+    property <bool> roomy: root.width >= 700px;
+    height: 66px;
+    border-radius: 22px;
+    border-width: 1px;
+    border-color: HexTokens.border-strong;
+    background: @linear-gradient(100deg, HexTokens.panel-raised 0%, HexTokens.panel 68%, HexTokens.canvas-tint 100%);
+    clip: true;
+
+    // A subtle accent "needle" at the bottom echoes the tuner scale in the hero.
+    Rectangle {
+        height: 2px;
+        y: parent.height - self.height;
+        x: root.roomy ? 18px : 12px;
+        width: root.roomy ? (parent.width - 36px) * root.progress : parent.width - 24px;
+        border-radius: 1px;
+        background: HexTokens.accent;
+        opacity: 0.85;
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 10px;
+        alignment: start;
+
+        Rectangle {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: HexTokens.border-strong;
+            background: @linear-gradient(140deg, HexTokens.accent 0%, HexTokens.accent-strong 100%);
+            y: (parent.height - self.height) / 2;
+            Text {
+                text: "♪"; color: HexTokens.on-accent; font-size: 18px; font-weight: 800;
+                horizontal-alignment: center; vertical-alignment: center;
+                width: parent.width; height: parent.height;
+            }
+        }
+
+        accessible-title := Rectangle {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            background: transparent;
+            accessible-role: button;
+            accessible-label: "Now playing";
+            accessible-action-default => { root.open-player(); }
+            TouchArea { clicked => { root.open-player(); } }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                Text { text: root.title; color: HexTokens.text; font-size: 12px; font-weight: 600; overflow: elide; }
+                Text { text: root.subtitle; color: HexTokens.text-faint; font-size: 10px; overflow: elide; }
+            }
+        }
+
+        if root.roomy : HexIconButton {
+            glyph: "‹"; accessible-name: "Previous track"; quiet: true;
+            clicked => { root.previous(); }
+        }
+        HexIconButton {
+            glyph: root.playing ? "❚❚" : "▶";
+            primary: true; width: 40px; height: 40px;
+            accessible-name: root.playing ? "Pause" : "Play";
+            clicked => { root.toggle-play(); }
+        }
+        if root.roomy : HexIconButton {
+            glyph: "›"; accessible-name: "Next track"; quiet: true;
+            clicked => { root.next(); }
+        }
+        if root.roomy : VerticalLayout {
+            width: 214px;
+            alignment: center;
+            spacing: 5px;
+            HexProgress { value: root.progress; track-height: 3px; }
+            HorizontalLayout {
+                Text { text: root.elapsed; color: HexTokens.text-faint; font-size: 9px; horizontal-stretch: 1; }
+                Text { text: root.duration; color: HexTokens.text-faint; font-size: 9px; }
+            }
+        }
+    }
+}

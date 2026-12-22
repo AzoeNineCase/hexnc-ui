@@ -1,0 +1,6 @@
+/target/
+*.exe
+*.pdb
+*.msi
+*.apk
+.DS_Store

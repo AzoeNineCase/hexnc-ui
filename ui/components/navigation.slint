@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: MIT
+import { HexTokens } from "../tokens.slint";
+
+/// A single navigation row. The hard-coded glyph set lives in the host; the
+/// component owns active/hover styling, keyboard semantics and optional compact mode.
+export component HexNavItem inherits Rectangle {
+    in property <string> label;
+    in property <string> glyph;
+    in property <string> accessible-name: root.label;
+    in property <bool> active: false;
+    in property <bool> compact: false;
+    callback clicked();
+
+    height: root.compact ? 46px : 42px;
+    border-radius: HexTokens.radius-md;
+    border-width: 1px;
+    border-color: root.active ? HexTokens.accent : transparent;
+    background: root.active
+        ? HexTokens.accent-soft
+        : touch.has-hover ? HexTokens.panel-soft : transparent;
+
+    accessible-role: button;
+    accessible-label: root.accessible-name;
+    accessible-action-default => { root.clicked(); }
+    touch := TouchArea { clicked => { root.clicked(); } }
+
+    HorizontalLayout {
+        padding-left: root.compact ? 0px : 14px;
+        padding-right: root.compact ? 0px : 12px;
+        spacing: 11px;
+        alignment: root.compact ? center : start;
+        Text {
+            text: root.glyph;
+            accessible-role: none;
+            font-family: "Segoe UI Symbol";
+            color: root.active ? HexTokens.accent : HexTokens.text-faint;
+            font-size: 17px;
+            width: 22px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        if !root.compact : Text {
+            text: root.label;
+            accessible-role: none;
+            color: root.active ? HexTokens.text : HexTokens.text-muted;
+            font-size: 13px;
+            font-weight: root.active ? 700 : 500;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+    }
+}

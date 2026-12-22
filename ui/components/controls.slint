@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: MIT
+import { HexTokens } from "../tokens.slint";
+
+export enum HexButtonKind {
+    Primary,
+    Secondary,
+    Ghost,
+    Danger,
+}
+
+/// Text action with real button semantics. Give it a width when it sits in a
+/// HorizontalLayout; inside a VerticalLayout it stretches to the available width.
+export component HexButton inherits Rectangle {
+    in property <string> label;
+    in property <string> accessible-name: root.label;
+    in property <HexButtonKind> kind: HexButtonKind.Secondary;
+    in property <bool> small: false;
+    in property <bool> selected: false;
+    in property <bool> enabled: true;
+    in property <string> leading: "";
+    in property <string> trailing: "";
+    callback clicked();
+
+    width: 120px;
+    height: root.small ? 30px : 40px;
+    border-radius: root.small ? 10px : 14px;
+    border-width: 1px;
+    border-color: root.selected || root.kind == HexButtonKind.Primary ? HexTokens.accent : HexTokens.border;
+    opacity: root.enabled ? 1.0 : 0.42;
+    background: root.kind == HexButtonKind.Primary
+        ? HexTokens.accent
+        : root.kind == HexButtonKind.Ghost
+            ? transparent
+            : root.selected
+                ? HexTokens.accent-soft
+                : root.kind == HexButtonKind.Danger
+                    ? HexTokens.panel-soft
+                    : HexTokens.panel-soft;
+    accessible-role: button;
+    accessible-label: root.accessible-name;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+
+    TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+    Text {
+        text: (root.leading == "" ? "" : root.leading + "  ")
+            + root.label
+            + (root.trailing == "" ? "" : "  " + root.trailing);
+        accessible-role: none;
+        color: root.kind == HexButtonKind.Primary
+            ? HexTokens.on-accent
+            : root.selected || root.kind == HexButtonKind.Danger
+                ? HexTokens.accent
+                : HexTokens.text;
+        font-size: root.small ? 11px : 13px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: parent.width;
+        height: parent.height;
+        overflow: elide;
+    }
+}
+
+/// Circular icon-only action for transport controls and compact toolbars.
+export component HexIconButton inherits Rectangle {
+    in property <string> glyph;
+    in property <string> accessible-name;
+    in property <bool> primary: false;
+    in property <bool> active: false;
+    in property <bool> quiet: false;
+    in property <bool> enabled: true;
+    in property <length> glyph-size: 18px;
+    callback clicked();
+
+    width: 36px;
+    height: 36px;
+    border-radius: root.width / 2;
+    border-width: 1px;
+    border-color: root.primary || root.active ? HexTokens.accent : HexTokens.border;
+    background: root.primary
+        ? HexTokens.accent
+        : root.active
+            ? HexTokens.accent-soft
+            : root.quiet
+                ? transparent
+                : HexTokens.panel-soft;
+    opacity: root.enabled ? 1.0 : 0.4;
+    accessible-role: button;
+    accessible-label: root.accessible-name;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+    Text {
+        text: root.glyph;
+        accessible-role: none;
+        font-family: "Segoe UI Symbol";
+        color: root.primary ? HexTokens.on-accent : root.active ? HexTokens.accent : HexTokens.text;
+        font-size: root.glyph-size;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: parent.width;
+        height: parent.height;
+    }
+}
+
+/// A pure presentational progress track. Clamp is applied to the incoming float.
+export component HexProgress inherits Rectangle {
+    in property <float> value: 0.0;
+    in property <length> track-height: 4px;
+    in property <bool> warm: false;
+
+    property <float> safe-value: root.value < 0.0 ? 0.0 : root.value > 1.0 ? 1.0 : root.value;
+    height: root.track-height;
+    border-radius: root.track-height / 2;
+    background: HexTokens.panel-soft;
+    Rectangle {
+        width: parent.width * root.safe-value;
+        height: parent.height;
+        border-radius: parent.border-radius;
+        background: root.warm ? HexTokens.accent-strong : HexTokens.accent;
+    }
+}
