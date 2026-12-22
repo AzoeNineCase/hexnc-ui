@@ -72,7 +72,7 @@ export component Example inherits Window {
 }
 ```
 
-For a Rust host that compiles them together, the usual setup is a `slint-build` build script similar to this repository's `build.rs`, plus `slint::include_modules!()`. HexNC itself points its main window at `../../hexnc-ui/ui/hexnc-ui.slint` and compiles the same files on Windows and Android.
+For a Rust host that compiles them together, the usual setup is a `slint-build` build script similar to this repository's `build.rs`, plus `slint::include_modules!()`. HexNC itself points its main window at `../../../hexnc-ui/ui/hexnc-ui.slint` (relative to `rust-core/ui-prototype/ui/main.slint`) and compiles the same files on Windows and Android.
 
 ### Theme it
 
